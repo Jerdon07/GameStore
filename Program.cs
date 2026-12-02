@@ -13,9 +13,12 @@ List<GameDto> games = [
 
 app.MapGet("/", () => "Hello World!");
 app.MapGet("/games", () => games);
-
-app.MapGet("/games/{id}", (int id) => games.Find(game => game.Id == id))
-    .WithName(GetGameEndpoint);
+app.MapGet("/games/{id}", (int id) =>
+{
+    var game = games.Find(game => game.Id == id);
+        
+    return game is null ? Results.NotFound() : Results.Ok(game);
+}).WithName(GetGameEndpoint);
 app.MapPost("/games", (CreateGameDto newGame) =>
 {
     GameDto game = new(
@@ -33,6 +36,8 @@ app.MapPost("/games", (CreateGameDto newGame) =>
 app.MapPut("/games/{id}", (int id, UpdateGameDto updatedGame) =>
 {
     var index = games.FindIndex(game => game.Id == id);
+
+    if (index == -1) return Results.NotFound();
 
     games[index] = new GameDto(
         id,
