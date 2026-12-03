@@ -273,6 +273,8 @@ ServiceFabricBackup/
 
 # SQL Server files
 *.db
+*.db-wal
+*.db-shm
 *.mdf
 *.ldf
 *.ndf
