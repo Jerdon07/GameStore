@@ -15,14 +15,14 @@ public static class GamesEndpoints
     {
         var group = app.MapGroup("/games");
         
-        app.MapGet("/", () => games);
-        app.MapGet("/{id}", (int id) =>
+        group.MapGet("/", () => games);
+        group.MapGet("/{id}", (int id) =>
         {
             var game = games.Find(game => game.Id == id);
                 
             return game is null ? Results.NotFound() : Results.Ok(game);
         }).WithName(GetGameEndpoint);
-        app.MapPost("/", (CreateGameDto newGame) =>
+        group.MapPost("/", (CreateGameDto newGame) =>
         {
             GameDto game = new(
                 games.Count + 1,
@@ -36,7 +36,7 @@ public static class GamesEndpoints
 
             return Results.CreatedAtRoute(GetGameEndpoint, new {id = game.Id}, game);
         });
-        app.MapPut("/{id}", (int id, UpdateGameDto updatedGame) =>
+        group.MapPut("/{id}", (int id, UpdateGameDto updatedGame) =>
         {
             var index = games.FindIndex(game => game.Id == id);
 
@@ -52,7 +52,7 @@ public static class GamesEndpoints
 
             return Results.NoContent();
         });
-        app.MapDelete("/{id}", (int id) =>
+        group.MapDelete("/{id}", (int id) =>
         {
             games.RemoveAll(game => game.Id == id);
 
