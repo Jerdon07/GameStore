@@ -1,3 +1,4 @@
+using GameStore.Data;
 using GameStore.Dtos;
 
 namespace GameStore;
@@ -22,19 +23,30 @@ public static class GamesEndpoints
                 
             return game is null ? Results.NotFound() : Results.Ok(game);
         }).WithName(GetGameEndpoint);
-        group.MapPost("/", (CreateGameDto newGame) =>
+        group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
         {
-            GameDto game = new(
-                games.Count + 1,
-                newGame.Name,
-                newGame.Genre,
-                newGame.Price,
-                newGame.ReleaseDate
+            Game game = new(){
+                Name = newGame.Name,
+                GenreId = newGame.GenreId,
+                Price = newGame.Price,
+                ReleaseDate = newGame.ReleaseDate
+            };
+
+            dbContext.Add(game);
+            dbContext.SaveChanges();
+
+            GameDetailsDto gameDto = new(
+                game.Id,
+                game.Name,
+                game.GenreId,
+                game.Price,
+                game.ReleaseDate
             );
 
-            games.Add(game);
-
-            return Results.CreatedAtRoute(GetGameEndpoint, new {id = game.Id}, game);
+            return Results.CreatedAtRoute(
+                routeName: GetGameEndpoint,
+                routeValues: new {id = gameDto.Id},
+                value: gameDto);
         });
         group.MapPut("/{id}", (int id, UpdateGameDto updatedGame) =>
         {
