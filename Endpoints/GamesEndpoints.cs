@@ -1,5 +1,6 @@
 using GameStore.Data;
 using GameStore.Dtos;
+using Microsoft.EntityFrameworkCore;
 
 namespace GameStore;
 
@@ -18,7 +19,20 @@ public static class GamesEndpoints
         
         group.MapGet(
             pattern: "/",
-            handler: () => games);
+            handler: async (GameStoreContext dbContext) => 
+                await dbContext.Games.Include(game => game.Genre)
+                    .Select(
+                        game => new GameDto(
+                            game.Id,
+                            game.Name,
+                            game.Genre!.Name,
+                            game.Price,
+                            game.ReleaseDate
+                        )
+                    )
+                    .AsNoTracking()
+                    .ToListAsync()
+                );
 
         group.MapGet(
             pattern: "/{id}",
