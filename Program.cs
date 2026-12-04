@@ -28,4 +28,7 @@ builder.Services.AddSqlite<GameStoreContext>(
 var app = builder.Build();
 
 app.MapGamesEndpoints();
+
+app.MigrateDb();
+
 app.Run();
