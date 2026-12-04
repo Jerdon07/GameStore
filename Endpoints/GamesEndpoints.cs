@@ -16,14 +16,30 @@ public static class GamesEndpoints
     {
         var group = app.MapGroup("/games");
         
-        group.MapGet("/", () => games);
-        group.MapGet("/{id}", (int id) =>
+        group.MapGet(
+            pattern: "/",
+            handler: () => games);
+
+        group.MapGet(
+            pattern: "/{id}",
+            handler: async (int id, GameStoreContext dbContext) =>
         {
-            var game = games.Find(game => game.Id == id);
+            var game = await dbContext.Games.FindAsync(id); 
                 
-            return game is null ? Results.NotFound() : Results.Ok(game);
+            return game is null ? Results.NotFound() : Results.Ok(
+                new GameDetailsDto(
+                    Id: game.Id,
+                    Name: game.Name,
+                    GenreId: game.GenreId,
+                    Price: game.Price,
+                    ReleaseDate: game.ReleaseDate
+                )
+            );
         }).WithName(GetGameEndpoint);
-        group.MapPost("/", (CreateGameDto newGame, GameStoreContext dbContext) =>
+
+        group.MapPost(
+            pattern: "/",
+            handler: async (CreateGameDto newGame, GameStoreContext dbContext) =>
         {
             Game game = new(){
                 Name = newGame.Name,
@@ -33,7 +49,7 @@ public static class GamesEndpoints
             };
 
             dbContext.Add(game);
-            dbContext.SaveChanges();
+            await dbContext.SaveChangesAsync();
 
             GameDetailsDto gameDto = new(
                 game.Id,
@@ -48,6 +64,7 @@ public static class GamesEndpoints
                 routeValues: new {id = gameDto.Id},
                 value: gameDto);
         });
+
         group.MapPut("/{id}", (int id, UpdateGameDto updatedGame) =>
         {
             var index = games.FindIndex(game => game.Id == id);
@@ -64,6 +81,7 @@ public static class GamesEndpoints
 
             return Results.NoContent();
         });
+
         group.MapDelete("/{id}", (int id) =>
         {
             games.RemoveAll(game => game.Id == id);
